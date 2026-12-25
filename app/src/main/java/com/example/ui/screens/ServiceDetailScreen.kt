@@ -136,14 +136,13 @@ fun CatalogTileCard(
     modifier: Modifier = Modifier
 ) {
     Card(
+        onClick = onClick,
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier
             .heightIn(min = 122.dp)
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
-            .clip(RoundedCornerShape(18.dp))
-            .clickable { onClick() }
             .testTag("catalog_tile_${service.id}")
     ) {
         Column(

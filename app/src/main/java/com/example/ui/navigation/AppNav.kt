@@ -179,13 +179,13 @@ fun ShekharBhaiApp(viewModel: ShekharViewModel) {
 
     fun openCatalogService(service: CatalogService) {
         when (val dest = service.destination) {
-            is CatalogDestination.SectionRoute -> navController.navigate(Routes.forSection(dest.section))
-            CatalogDestination.VoiceAssistant -> navController.navigate(Routes.VOICE)
+            is CatalogDestination.SectionRoute -> navController.navigate(Routes.forSection(dest.section)) { launchSingleTop = true }
+            CatalogDestination.VoiceAssistant -> navController.navigate(Routes.VOICE) { launchSingleTop = true }
             CatalogDestination.PrivacySettings -> navigateTop(Routes.SETTINGS)
-            CatalogDestination.Translator -> navController.navigate(Routes.TRANSLATOR)
-            CatalogDestination.VoiceTyping -> navController.navigate(Routes.VOICE_TYPING)
-            CatalogDestination.DownloadCenter -> navController.navigate(Routes.DOWNLOADS)
-            is CatalogDestination.CatalogPage -> navController.navigate(Routes.catalogRoute(dest.serviceId))
+            CatalogDestination.Translator -> navController.navigate(Routes.TRANSLATOR) { launchSingleTop = true }
+            CatalogDestination.VoiceTyping -> navController.navigate(Routes.VOICE_TYPING) { launchSingleTop = true }
+            CatalogDestination.DownloadCenter -> navController.navigate(Routes.DOWNLOADS) { launchSingleTop = true }
+            is CatalogDestination.CatalogPage -> navController.navigate(Routes.catalogRoute(dest.serviceId)) { launchSingleTop = true }
         }
     }
 

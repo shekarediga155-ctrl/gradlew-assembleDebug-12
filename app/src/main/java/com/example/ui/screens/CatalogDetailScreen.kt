@@ -182,14 +182,24 @@ fun CatalogDetailScreen(
                                     .border(1.dp, service.accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
                                     .clip(RoundedCornerShape(14.dp))
                                     .clickable {
-                                        val uri = Uri.parse("geo:0,0?q=${Uri.encode(action.geoQuery)}")
-                                        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                                        val encoded = Uri.encode(action.geoQuery)
+                                        val geoIntent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$encoded")).apply {
                                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         }
                                         try {
-                                            context.startActivity(intent)
+                                            context.startActivity(geoIntent)
                                         } catch (e: Exception) {
-                                            onFeedback("No maps app installed on this device.")
+                                            val webIntent = Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://www.google.com/maps/search/?api=1&query=$encoded")
+                                            ).apply {
+                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            }
+                                            try {
+                                                context.startActivity(webIntent)
+                                            } catch (e2: Exception) {
+                                                onFeedback("No maps or browser app installed on this device.")
+                                            }
                                         }
                                     }
                                     .testTag("nearby_${action.labelEn.lowercase().replace(" ", "_")}")
