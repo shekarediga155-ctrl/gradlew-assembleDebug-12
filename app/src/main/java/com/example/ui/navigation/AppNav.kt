@@ -280,6 +280,7 @@ fun ShekharBhaiApp(viewModel: ShekharViewModel) {
                                 pendingImageUri = pendingImageUri,
                                 onSelectSection = viewModel::setActiveChatSection,
                                 onSendMessage = { viewModel.sendMessage(it, activeSection) },
+                                onRetryMessage = { viewModel.retryMessage(it, activeSection) },
                                 onPickImage = viewModel::setPendingChatImage,
                                 onStartVoice = viewModel::startVoiceListening,
                                 onStopVoice = viewModel::stopVoiceListening,

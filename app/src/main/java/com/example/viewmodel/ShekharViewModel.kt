@@ -187,12 +187,17 @@ class ShekharViewModel(application: Application) : AndroidViewModel(application)
         _pendingChatImageUri.value = uri?.toString()
     }
 
+    fun retryMessage(prompt: String, section: ServiceSection = _activeChatSection.value) {
+        sendMessage(prompt = prompt, section = section, isRetry = true)
+    }
+
     fun sendMessage(
         prompt: String,
         section: ServiceSection = _activeChatSection.value,
         imageUriString: String? = _pendingChatImageUri.value,
         speakReplyOverride: Boolean? = null,
-        isVoiceCommand: Boolean = false
+        isVoiceCommand: Boolean = false,
+        isRetry: Boolean = false
     ) {
         val cleanPrompt = prompt.trim()
         if (cleanPrompt.isEmpty()) return
@@ -207,7 +212,7 @@ class ShekharViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _aiStreamState.value = AiStreamState.Loading
             try {
-                if (shouldPersist) {
+                if (shouldPersist && !isRetry) {
                     db.chatDao().insertMessage(
                         ChatMessageEntity(
                             sectionKey = section.key,
@@ -275,8 +280,9 @@ class ShekharViewModel(application: Application) : AndroidViewModel(application)
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "AI generation failed", e)
+                val raw = e.localizedMessage ?: "Unable to reach AI service. Please try again."
                 _aiStreamState.value = AiStreamState.Error(
-                    message = e.localizedMessage ?: "Unable to reach AI service. Please try again.",
+                    message = formatAiError(raw, lang),
                     lastPrompt = cleanPrompt
                 )
             }
@@ -395,8 +401,28 @@ class ShekharViewModel(application: Application) : AndroidViewModel(application)
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Translation failed", e)
-                _translatorState.value = AiStreamState.Error(e.localizedMessage ?: "Translation failed.")
+                val raw = e.localizedMessage ?: "Translation failed."
+                _translatorState.value = AiStreamState.Error(formatAiError(raw, preferences.value.language))
             }
+        }
+    }
+
+    private fun formatAiError(raw: String, lang: AppLanguage): String {
+        val lower = raw.lowercase()
+        return when {
+            "firebaseapp is not initialized" in lower -> when (lang) {
+                AppLanguage.TELUGU -> "ఈ APK లో Firebase కాన్ఫిగరేషన్ (google-services.json) లేదు, అందుకే AI చాట్ మరియు అనువాదం ఆగాయి.\n\n($raw)"
+                AppLanguage.HINDI -> "इस APK में Firebase कॉन्फ़िगरेशन (google-services.json) शामिल नहीं है।\n\n($raw)"
+                AppLanguage.KANNADA -> "ಈ APK ನಲ್ಲಿ Firebase ಕಾನ್ಫಿಗರೇಶನ್ (google-services.json) ಇಲ್ಲ.\n\n($raw)"
+                AppLanguage.ENGLISH -> "Firebase config (google-services.json) is missing in this APK build.\n\n($raw)"
+            }
+            "app check" in lower || "403" in lower -> when (lang) {
+                AppLanguage.TELUGU -> "Firebase App Check అనుమతి రాలేదు. సరైన బిల్డ్ ఉపయోగించండి.\n\n($raw)"
+                AppLanguage.HINDI -> "Firebase App Check अनुमति अस्वीकृत हुई।\n\n($raw)"
+                AppLanguage.KANNADA -> "Firebase App Check ಅನುಮತಿ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.\n\n($raw)"
+                AppLanguage.ENGLISH -> "Firebase App Check verification failed.\n\n($raw)"
+            }
+            else -> raw
         }
     }
 

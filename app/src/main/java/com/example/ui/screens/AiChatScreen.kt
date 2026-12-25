@@ -86,6 +86,7 @@ fun AiChatScreen(
     pendingImageUri: String?,
     onSelectSection: (ServiceSection) -> Unit,
     onSendMessage: (String) -> Unit,
+    onRetryMessage: (String) -> Unit = onSendMessage,
     onPickImage: (Uri?) -> Unit,
     onStartVoice: () -> Unit,
     onStopVoice: () -> Unit,
@@ -281,7 +282,7 @@ fun AiChatScreen(
                     item {
                         ErrorRetryBanner(
                             message = streamState.message,
-                            onRetry = streamState.lastPrompt?.let { p -> { onSendMessage(p) } },
+                            onRetry = streamState.lastPrompt?.let { p -> { onRetryMessage(p) } },
                             onDismiss = onDismissError
                         )
                     }
